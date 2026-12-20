@@ -355,16 +355,20 @@ class CasperTask(NodeInterface["ArenaMixinNode"]):
                 continue
             schedule.start(task_id)
             manager = self._ctx.robots[robot]
-            request = request_for(
-                goal.tasks[task_id],
-                self._sources.duration_scale,
-                self._scene,
-                self._site,
-                arm_reach(manager) if self._scene is not None else None,
-                can_move=TaskKind.GOTO_POSE in manager.accepts,
+            request = manager.supported(
+                request_for(
+                    goal.tasks[task_id],
+                    self._sources.duration_scale,
+                    self._scene,
+                    self._site,
+                    arm_reach(manager) if self._scene is not None else None,
+                    can_move=TaskKind.GOTO_POSE in manager.accepts,
+                )
             )
-            report(TaskEvent(task=task_id, kind="started", robot=robot, detail={"phases": len(request.phases), "zones": list(goal.tasks[task_id].workspaces or ())}))
+            report(TaskEvent(task=task_id, kind="started", robot=robot, detail={"phases": len(request.phases) if request is not None else 0, "zones": list(goal.tasks[task_id].workspaces or ())}))
             try:
+                if request is None:
+                    raise ValueError("it supports none of the task's phases")
                 await manager.submit_task(request)
             except ValueError as e:
                 self._logger.warning(f"casper {robot} cannot run {task_id}: {e}")

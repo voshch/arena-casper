@@ -32,6 +32,13 @@ class _Manager:
     async def is_done(self) -> bool:
         return self.runner.done
 
+    def supported(self, request: object) -> object:
+        import attrs
+        from arena_runtime.env.task_api import GoToPhase, TaskKind
+
+        phases = [phase for phase in request.phases if TaskKind(phase.kind) in self.accepts or (isinstance(phase, GoToPhase) and phase.hold)]
+        return attrs.evolve(request, phases=phases) if phases else None
+
     async def submit_task(self, request: object, start: object = None, pedestrians: object = ()) -> None:
         if self.refuse:
             raise ValueError(self.refuse)
@@ -284,6 +291,15 @@ def test_tick_reports_start_and_outcome(tmp_path: pathlib.Path) -> None:
     asyncio.run(task.tick({}, []))
     assert _kinds(task) == [("cook", "started", "r0"), ("cook", "met", "r0"), ("greet", "started", "r0")]
     assert next(event.detail for event in task.events if event.kind == "started") == {"phases": 2, "zones": ["kitchen", "garden"]}
+
+
+def test_an_armless_robot_is_sent_only_the_phases_its_adapters_accept(tmp_path: pathlib.Path) -> None:
+    base = _Manager("base")
+    task, _, _ = _casper(tmp_path, [{"id": "cook", "required_constraints": {"workspace": ["kitchen", "garden"]}}], [], {"base": _member(0.9)}, [base])
+    asyncio.run(task.reset_robots(_record()))
+    asyncio.run(task.tick({}, []))
+    (request,) = base.requests
+    assert [phase.kind for phase in request.phases] == ["goto_pose", "goto_pose"]
 
 
 def test_failure_reports_the_fallback_owner(tmp_path: pathlib.Path) -> None:

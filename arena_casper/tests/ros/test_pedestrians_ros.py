@@ -337,6 +337,9 @@ class _Manager:
     async def is_done(self) -> bool:
         return self.runner.done
 
+    def supported(self, request: object) -> object:
+        return request
+
     async def submit_task(self, request: object, start: object = None, pedestrians: object = ()) -> None:
         self.requests.append(request)
         self.runner.submit(request.phases, request.conditions)
