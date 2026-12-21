@@ -149,7 +149,7 @@ class _World:
         return [batch for batch in self.batches if batch.pedestrians]
 
 
-def _obstacle(name: str = "walker", level: str = "", velocity: float = 1.0, waypoints: bool = True) -> object:
+def _obstacle(name: str = "walker", level: str = "", velocity: float | None = 1.0, waypoints: bool = True) -> object:
     from arena_simulation_setup.shared.entities import DynamicObstacle
     from arena_simulation_setup.utils.geometry import Pose, Position
 
@@ -188,7 +188,8 @@ def test_walking_pedestrian_has_a_filled_joint_state() -> None:
     assert any(abs(angle) > 1e-3 for angle in joints.position)
 
 
-def test_driver_walks_the_pedestrian_to_its_zone_and_streams_the_claim() -> None:
+@pytest.mark.parametrize("velocity", [1.0, None])
+def test_driver_walks_the_pedestrian_to_its_zone_and_streams_the_claim(velocity: float | None) -> None:
     from arena_people_msgs.msg import Pedestrian
     from arena_runtime.humans.gait import GaitGenerator
 
@@ -197,7 +198,7 @@ def test_driver_walks_the_pedestrian_to_its_zone_and_streams_the_claim() -> None
     world = _World()
     driver = PedDriver(world.node, world.ctx)
     world.appear("env/walker", 7, 5.0, 5.0)
-    driver.start(_obstacle(), ["kitchen"], 1.0)
+    driver.start(_obstacle(velocity=velocity), ["kitchen"], 1.0)
     met, failed = asyncio.run(_run(world, 30.0, driver))
     assert (met, failed) == (["walker"], [])
     claimed = world.claimed()

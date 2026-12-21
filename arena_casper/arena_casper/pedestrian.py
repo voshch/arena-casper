@@ -247,7 +247,7 @@ class PedDriver:
         route = await asyncio.to_thread(plan_legs, self._grid(), points)
         if job.legs:
             job.zones = zone_polygons(self._ctx.world_manager.world_compacted())
-        job.route = PedRoute(route, claim.yaw, job.obstacle.velocity, job.hold, job.face)
+        job.route = PedRoute(route, claim.yaw, 1.0 if job.obstacle.velocity is None else job.obstacle.velocity, job.hold, job.face)
         self._node.get_logger().get_child("PedDriver").info(f"pedestrian {member!r} walks {route_length(route):.1f} m through {list(job.legs)} and holds {job.hold:.1f} s")
         return True
 
