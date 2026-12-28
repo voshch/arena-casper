@@ -34,9 +34,9 @@ test = [
 requires-dist = [
     { name = "attrs" },
     { name = "casper", virtual = "casper" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=7" },
-    { name = "pyyaml" },
-    { name = "shapely" },
+    { name = "pytest", marker = "extra == 'test'", specifier = "~=9.2" },
+    { name = "pyyaml", specifier = ">=6.0,<7" },
+    { name = "shapely", specifier = "~=2.2" },
 ]
 provides-extras = ["test"]
 
@@ -60,7 +60,7 @@ test = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pytest", marker = "extra == 'test'", specifier = ">=7" }]
+requires-dist = [{ name = "pytest", marker = "extra == 'test'", specifier = "~=9.2" }]
 provides-extras = ["test"]
 
 [[package]]
